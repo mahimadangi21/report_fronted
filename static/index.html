@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>KadelLabs – Interview Report Generator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --navy:#1a3a6b;--teal:#00b4d8;--teal2:#0096c7;
+      --bg:#f4f6fb;--card:#fff;--text:#1e293b;--sub:#64748b;--border:#e2e8f0;
+      --red:#dc2626;--amber:#d97706;--green:#16a34a;
+      --shadow:0 2px 12px rgba(0,0,0,0.08);--radius:12px;
+    }
+    body{font-family:'Inter',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+    /* ── TOPBAR ── */
+    .topbar{background:linear-gradient(135deg,var(--navy) 0%,#0d2550 55%,#1a4a8b 100%);
+            padding:22px 40px;display:flex;align-items:center;justify-content:space-between;
+            position:relative;overflow:hidden}
+    .topbar::before{content:'';position:absolute;inset:0;
+                    background:radial-gradient(ellipse at 80% 50%,rgba(0,180,216,.15),transparent 65%);
+                    pointer-events:none}
+    .brand{font-size:22px;font-weight:800;
+           background:linear-gradient(135deg,var(--teal),#90e0ef);
+           -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .brand-sub{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+    .topbar-right{text-align:right}
+    .topbar-title{font-size:15px;font-weight:700;color:#fff}
+    .topbar-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:3px}
+
+    /* ── LAYOUT ── */
+    .main{max-width:900px;margin:0 auto;padding:34px 20px 70px}
+
+    /* ── CARDS ── */
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+          padding:26px 28px;margin-bottom:20px}
+    .card-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+                color:var(--navy);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+    .card-title::after{content:'';flex:1;height:1.5px;
+                       background:linear-gradient(90deg,rgba(26,58,107,.15),transparent)}
+
+    /* ── INFO BADGE ── */
+    .info-badge{display:flex;align-items:flex-start;gap:12px;background:#f0f9ff;
+                border:1.5px solid #bae6fd;border-radius:10px;padding:12px 16px;margin-bottom:20px}
+    .info-badge-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+    .info-badge-text{font-size:13px;color:#0369a1;line-height:1.55}
+    .info-badge-text strong{font-weight:700}
+
+    /* ── GRIDS ── */
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+    .full{grid-column:1/-1}
+
+    /* ── FORM CONTROLS ── */
+    label{display:block;font-size:11px;font-weight:700;color:var(--sub);
+          letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+    input,textarea{
+      width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;
+      font-size:13px;font-family:inherit;color:var(--text);background:#fafbff;outline:none;
+      transition:border-color .2s,box-shadow .2s;
+    }
+    input:focus,textarea:focus{
+      border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,180,216,.12)}
+    textarea{resize:vertical;line-height:1.65}
+
+    /* ── SLIDERS ── */
+    .slider-wrap{position:relative;padding-top:30px}
+    .slider-val{position:absolute;top:0;right:0;font-size:22px;font-weight:800;color:var(--navy)}
+    input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;
+                      border-radius:99px;cursor:pointer;border:none;padding:0}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;
+      border-radius:50%;background:var(--navy);border:3px solid #fff;
+      box-shadow:0 2px 8px rgba(26,58,107,.3);cursor:pointer;transition:transform .15s}
+    input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+
+    /* ── QUICK PILLS ── */
+    .pills{display:flex;gap:6px;margin-top:8px}
+    .pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:50px;cursor:pointer;
+          border:1.5px solid transparent;transition:all .15s}
+    .pill:hover{transform:scale(1.05)}
+    .pill.r{background:#fef2f2;color:var(--red);border-color:#fca5a5}
+    .pill.a{background:#fffbeb;color:var(--amber);border-color:#fcd34d}
+    .pill.g{background:#f0fdf4;color:var(--green);border-color:#86efac}
+
+    /* ── GENERATE BUTTON ── */
+    .btn-gen{width:100%;padding:16px;border:none;border-radius:50px;
+             background:linear-gradient(135deg,var(--navy),#1a4a8b);color:#fff;
+             font-size:15px;font-weight:700;cursor:pointer;
+             box-shadow:0 6px 20px rgba(26,58,107,.28);
+             display:flex;align-items:center;justify-content:center;gap:10px;
+             transition:transform .2s,box-shadow .2s;font-family:inherit}
+    .btn-gen:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(26,58,107,.38)}
+    .btn-gen:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+    .spinner{width:18px;height:18px;border:3px solid rgba(255,255,255,.3);
+             border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ── STATUS ── */
+    .status{border-radius:10px;padding:14px 18px;font-size:13px;font-weight:500;
+            display:none;margin-bottom:18px}
+    .status.err{background:#fef2f2;border:1.5px solid #fca5a5;color:var(--red)}
+    .status.ok {background:#f0fdf4;border:1.5px solid #86efac;color:var(--green)}
+
+    /* ── RESULT ── */
+    #result-wrap{display:none;margin-top:12px}
+    .result-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .result-label{font-size:14px;font-weight:700;color:var(--navy)}
+    .btn-newtab{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;
+                border:none;padding:9px 20px;border-radius:50px;font-size:13px;font-weight:600;
+                cursor:pointer;box-shadow:0 4px 12px rgba(0,180,216,.3);font-family:inherit}
+    iframe{width:100%;height:830px;border:none;border-radius:var(--radius);box-shadow:var(--shadow)}
+
+    /* ── HOW IT WORKS PILLS ── */
+    .how-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+    .how-pill{background:var(--card);border:1.5px solid var(--border);border-radius:50px;
+              padding:7px 16px;font-size:12px;font-weight:600;color:var(--sub);
+              display:flex;align-items:center;gap:7px}
+    .how-pill .num{background:var(--navy);color:#fff;border-radius:50%;
+                   width:18px;height:18px;font-size:10px;font-weight:800;
+                   display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <div class="brand">KadelLabs</div>
+    <div class="brand-sub">Serving Through Technology</div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-title">Interview Report Generator</div>
+    <div class="topbar-sub">AI · NLP Analysis · Instant PDF</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- HOW IT WORKS -->
+  <div class="how-row">
+    <div class="how-pill"><div class="num">1</div> Enter candidate details &amp; scores</div>
+    <div class="how-pill"><div class="num">2</div> Paste interview transcript</div>
+    <div class="how-pill"><div class="num">3</div> Backend computes overall score &amp; skill ratings via NLP</div>
+    <div class="how-pill"><div class="num">4</div> Open report → Download PDF</div>
+  </div>
+
+  <div class="status" id="statusBar"></div>
+
+  <!-- ── CANDIDATE INFO ── -->
+  <div class="card">
+    <div class="card-title">Candidate Information</div>
+    <div class="g2">
+      <div><label>Candidate Full Name</label>
+        <input type="text" id="candidateName" placeholder="e.g. Harshit Khamesra"/></div>
+      <div class="full"><label>Position Applied For</label>
+        <input type="text" id="position" placeholder="e.g. Technical Business Analyst"/></div>
+      <div class="full"><label>Company Name</label>
+        <input type="text" id="company" value="Kadel Labs Private Limited"/></div>
+      <div class="full"><label>Assessment Date</label>
+        <input type="date" id="interviewDate" /></div>
+    </div>
+  </div>
+
+  <!-- ── SCORES ── -->
+  <div class="card">
+    <div class="card-title">Score Inputs</div>
+
+    <div class="info-badge">
+      <div class="info-badge-icon">🤖</div>
+      <div class="info-badge-text">
+        <strong>Overall score &amp; skill ratings are computed automatically by the backend.</strong><br/>
+        Just enter the three evaluation scores below. NLP analysis of the transcript
+        derives confidence, communication, problem-solving, and all other skill dimensions.
+      </div>
+    </div>
+
+    <div class="g3">
+      <div>
+        <label>MCQ Score &nbsp;<span style="color:#64748b;font-size:10px">(0 – 10)</span></label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="mcqVal">5</div>
+          <input type="range" id="mcqScore" min="0" max="10" step="0.5" value="5"
+                 oninput="syncSlider('mcqScore','mcqVal')"/>
+        </div>
+        <div class="pills">
+          <span class="pill r" onclick="setSlider('mcqScore','mcqVal',3)">3 Poor</span>
+          <span class="pill a" onclick="setSlider('mcqScore','mcqVal',5)">5 Avg</span>
+          <span class="pill g" onclick="setSlider('mcqScore','mcqVal',8)">8 Good</span>
+        </div>
+      </div>
+
+      <div>
+        <label>Coding Score &nbsp;<span style="color:#64748b;font-size:10px">(0 – 10)</span></label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="codeVal">4</div>
+          <input type="range" id="codingScore" min="0" max="10" step="0.5" value="4"
+                 oninput="syncSlider('codingScore','codeVal')"/>
+        </div>
+        <div class="pills">
+          <span class="pill r" onclick="setSlider('codingScore','codeVal',3)">3 Poor</span>
+          <span class="pill a" onclick="setSlider('codingScore','codeVal',5)">5 Avg</span>
+          <span class="pill g" onclick="setSlider('codingScore','codeVal',8)">8 Good</span>
+        </div>
+      </div>
+
+      <div>
+        <label>Resume Score &nbsp;<span style="color:#64748b;font-size:10px">(0 – 10)</span></label>
+        <div class="slider-wrap">
+          <div class="slider-val" id="resVal">6</div>
+          <input type="range" id="resumeScore" min="0" max="10" step="0.5" value="6"
+                 oninput="syncSlider('resumeScore','resVal')"/>
+        </div>
+        <div class="pills">
+          <span class="pill r" onclick="setSlider('resumeScore','resVal',3)">3 Poor</span>
+          <span class="pill a" onclick="setSlider('resumeScore','resVal',5)">5 Avg</span>
+          <span class="pill g" onclick="setSlider('resumeScore','resVal',8)">8 Good</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live overall preview (read-only, computed client-side as hint) -->
+    <div style="margin-top:20px;padding:14px 16px;background:#f8fafc;border-radius:10px;
+                border:1.5px solid #e2e8f0;display:flex;align-items:center;gap:14px">
+      <div style="font-size:12px;color:#64748b;font-weight:600">
+        ⚙️ Weighted Overall (Coding 30% + MCQ 25% + Transcript 25% + Resume 20%)
+      </div>
+      <div id="overallPreview" style="font-size:20px;font-weight:800;color:#1a3a6b;margin-left:auto">
+        4.7
+      </div>
+      <div id="verdictPill" style="padding:4px 14px;border-radius:99px;font-size:12px;font-weight:700;
+                                   border:1.5px solid;white-space:nowrap">
+        NOT SELECTED
+      </div>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:6px;padding-left:2px">
+      Final value is precisely computed by the backend after NLP analysis.
+    </div>
+  </div>
+
+  <!-- ── TRANSCRIPT + REMARKS ── -->
+  <div class="card">
+    <div class="card-title">Interview Transcript &amp; Remarks</div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div>
+        <label>Full Interview Transcript <span style="color:var(--red)">*</span></label>
+        <textarea id="transcript" style="min-height:220px"
+          placeholder="Paste the complete interview transcript here...
+
+Interviewer: Can you explain what a BRD is?
+Candidate: A Business Requirements Document outlines all requirements...
+Interviewer: What tools do you use for project tracking?
+Candidate: I use Jira and follow Scrum methodology..."></textarea>
+        <div id="transcriptHint"
+             style="font-size:11px;color:#94a3b8;margin-top:5px;text-align:right">
+          0 words — Longer transcripts produce richer NLP insights
+        </div>
+      </div>
+      <div>
+        <label>Interviewer Remarks <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+        <textarea id="remarks" style="min-height:90px"
+          placeholder="Add specific observations or feedback from the interviewer..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GENERATE ── -->
+  <button class="btn-gen" id="genBtn" onclick="generateReport()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/>
+      <polyline points="13 2 13 9 20 9"/>
+    </svg>
+    <span id="btnTxt">Generate Assessment Report</span>
+    <div class="spinner" id="spinner"></div>
+  </button>
+
+  <!-- ── RESULT ── -->
+  <div id="result-wrap">
+    <div class="result-bar" style="margin-top:24px">
+      <div class="result-label">✅ Report Generated Successfully</div>
+      <button class="btn-newtab" onclick="openNewTab()">
+        Open in New Tab &amp; Download PDF ↗
+      </button>
+    </div>
+    <iframe id="reportFrame" title="Assessment Report"></iframe>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  let reportHTML = '';   // raw HTML string kept for new-tab open
+
+  /* ── Slider helpers ── */
+  function updateSliderBg(el) {
+    const pct = parseFloat(el.value) / 10 * 100;
+    const c = pct >= 70 ? '#16a34a' : pct >= 50 ? '#d97706' : '#dc2626';
+    el.style.background = `linear-gradient(90deg,${c} 0%,${c} ${pct}%,#e2e8f0 ${pct}%)`;
+  }
+  function syncSlider(sid, vid) {
+    const v = parseFloat(document.getElementById(sid).value);
+    document.getElementById(vid).textContent = v % 1 === 0 ? v : v.toFixed(1);
+    updateSliderBg(document.getElementById(sid));
+    updateOverallPreview();
+  }
+  function setSlider(sid, vid, val) {
+    document.getElementById(sid).value = val;
+    syncSlider(sid, vid);
+  }
+
+  /* ── Overall preview (client-side hint) ── */
+  function updateOverallPreview() {
+    const m = parseFloat(document.getElementById('mcqScore').value);
+    const c = parseFloat(document.getElementById('codingScore').value);
+    const r = parseFloat(document.getElementById('resumeScore').value);
+    // 30% Coding, 25% MCQ, 25% Transcript (base 5.0 for preview), 20% Resume
+    const ov = (c * 0.3 + m * 0.25 + 5.0 * 0.25 + r * 0.2).toFixed(1);
+    document.getElementById('overallPreview').textContent = ov;
+    const pill = document.getElementById('verdictPill');
+    let text, color, bg;
+    if (ov >= 8)      { text='SELECTED';     color='#16a34a'; bg='#dcfce7'; }
+    else if (ov >= 6) { text='ON HOLD';      color='#d97706'; bg='#fef9c3'; }
+    else              { text='NOT SELECTED'; color='#dc2626'; bg='#fee2e2'; }
+    pill.textContent = text;
+    pill.style.color = color;
+    pill.style.background = bg;
+    pill.style.borderColor = color;
+  }
+
+  /* ── Word count hint ── */
+  document.getElementById('transcript').addEventListener('input', function() {
+    const words = this.value.trim().split(/\s+/).filter(Boolean).length;
+    const hint = document.getElementById('transcriptHint');
+    hint.textContent = `${words} word${words !== 1 ? 's' : ''} — ${
+      words < 50  ? 'Very short — NLP accuracy may be limited' :
+      words < 200 ? 'Good — basic analysis possible' :
+                    'Excellent depth — full NLP analysis'
+    }`;
+    hint.style.color = words < 50 ? '#dc2626' : words < 200 ? '#d97706' : '#16a34a';
+  });
+
+  /* Initialise */
+  ['mcqScore','codingScore','resumeScore'].forEach(id => {
+    updateSliderBg(document.getElementById(id));
+  });
+  updateOverallPreview();
+  // Set default date to today
+  document.getElementById('interviewDate').valueAsDate = new Date();
+
+  /* ── Status helpers ── */
+  function showStatus(msg, type) {
+    const b = document.getElementById('statusBar');
+    b.textContent = msg;
+    b.className = 'status ' + type;
+    b.style.display = 'block';
+    b.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function hideStatus() { document.getElementById('statusBar').style.display = 'none'; }
+
+  /* ── Generate ── */
+  async function generateReport() {
+    const transcript = document.getElementById('transcript').value.trim();
+    if (!transcript) {
+      showStatus('⚠️  Please paste the interview transcript before generating.', 'err');
+      return;
+    }
+
+    const btn = document.getElementById('genBtn');
+    const sp  = document.getElementById('spinner');
+    const txt = document.getElementById('btnTxt');
+    btn.disabled = true; sp.style.display = 'block';
+    txt.textContent = 'Analysing transcript via NLP…';
+    hideStatus();
+    document.getElementById('result-wrap').style.display = 'none';
+
+      const rawDate = document.getElementById('interviewDate').value; // YYYY-MM-DD
+      let formattedDate = rawDate;
+      if (rawDate) {
+        const d = new Date(rawDate);
+        const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        formattedDate = `${d.getDate().toString().padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      }
+
+      const payload = {
+        transcript,
+        mcq_score:    parseFloat(document.getElementById('mcqScore').value),
+        coding_score: parseFloat(document.getElementById('codingScore').value),
+        resume_score: parseFloat(document.getElementById('resumeScore').value),
+        candidate_name: document.getElementById('candidateName').value.trim() || null,
+        candidate_id:   "UNSET", // Removed from UI
+        position:       document.getElementById('position').value.trim()       || null,
+        company:        document.getElementById('company').value.trim()        || 'Kadel Labs Private Limited',
+        interview_date: formattedDate || null,
+        remarks:        document.getElementById('remarks').value.trim()         || null,
+      };
+
+    try {
+      const res = await fetch('/generate-report-html', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail?.details || err.detail || `Server error ${res.status}`);
+      }
+
+      reportHTML = await res.text();
+
+      /* Show in iframe via blob URL */
+      const blob = new Blob([reportHTML], {type:'text/html'});
+      document.getElementById('reportFrame').src = URL.createObjectURL(blob);
+      document.getElementById('result-wrap').style.display = 'block';
+      document.getElementById('result-wrap').scrollIntoView({behavior:'smooth'});
+      showStatus('✅  Report ready! Click "Open in New Tab & Download PDF" to save.', 'ok');
+
+    } catch (err) {
+      showStatus('❌  ' + err.message, 'err');
+    } finally {
+      btn.disabled = false; sp.style.display = 'none';
+      txt.textContent = 'Generate Assessment Report';
+    }
+  }
+
+  /* ── Open in new tab (write full HTML → window.print() works there) ── */
+  function openNewTab() {
+    if (!reportHTML) return;
+    const w = window.open('', '_blank');
+    w.document.open();
+    w.document.write(reportHTML);
+    w.document.close();
+  }
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 import os
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, RedirectResponse
 from dotenv import load_dotenv
 from routes.evaluate import router as evaluate_router
 import re
@@ -65,7 +67,14 @@ def root():
 def health_check():
     return {"status": "ok", "message": "Hiring Evaluation Service is running"}
 
-app.include_router(evaluate_router, tags=["Evaluaton"])
+app.include_router(evaluate_router, tags=["Evaluation"])
+
+# ── Serve the report generator UI ──────────────────────────────────────────
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/ui", include_in_schema=False)
+def ui_redirect():
+    return RedirectResponse(url="/static/index.html")
 
 if __name__ == "__main__":
     import uvicorn
